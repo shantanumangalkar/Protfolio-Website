@@ -23,6 +23,7 @@ import { portfolioData } from "@/data/portfolio";
 import TechStack from "@/components/TechStack";
 import ExperienceTimeline from "@/components/ExperienceTimeline";
 import GitHubCalendar from "@/components/GitHubCalendar";
+import LeetCodeCalendar from "@/components/LeetCodeCalendar";
 import PhotoHighlights from "@/components/PhotoHighlights";
 import ProjectCard from "@/components/ProjectCard";
 import AnimatedSection from "@/components/AnimatedSection";
@@ -288,8 +289,12 @@ export default function Home() {
                   key={idx}
                   className="flex items-start gap-4 glass-card rounded-2xl p-4.5 hover:scale-[1.01] hover:border-amber-500/50 dark:hover:border-amber-500/30 transition-all duration-200"
                 >
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-neutral-50 font-mono text-base font-bold text-black dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-200">
-                    {edu.logoInitials || <GraduationCap className="h-5 w-5" />}
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white dark:bg-neutral-900 font-mono text-base font-bold text-black dark:border-neutral-800 dark:text-neutral-200 overflow-hidden p-1">
+                    {edu.logoUrl ? (
+                      <img src={edu.logoUrl} alt={edu.institution} className="h-full w-full object-contain rounded-lg" />
+                    ) : (
+                      edu.logoInitials || <GraduationCap className="h-5 w-5" />
+                    )}
                   </div>
                   <div className="flex-1 space-y-1.5">
                     <h3 className="text-base font-bold text-black dark:text-neutral-50 leading-snug">
@@ -322,9 +327,39 @@ export default function Home() {
         </section>
       </AnimatedSection>
 
-      {/* GitHub Contributions Graph */}
+      {/* Coding Activity Graphs (GitHub & LeetCode) */}
       <AnimatedSection delay={0.45}>
-        <GitHubCalendar />
+        <section id="contributions" className="space-y-4">
+          <div className="border-b border-neutral-200/50 pb-2.5 dark:border-neutral-800/50 flex items-center justify-between">
+            <h2 className="font-serif italic font-normal text-2xl md:text-3xl text-black dark:text-neutral-50 tracking-tight">
+              Coding Activity<span className="text-amber-500">.</span>
+            </h2>
+            <div className="flex items-center gap-2.5 text-xs text-black dark:text-neutral-500 font-mono">
+              <a
+                href={`https://github.com/${portfolioData.githubUsername}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-amber-600 dark:hover:text-neutral-200 transition-colors"
+              >
+                GitHub
+              </a>
+              <span>•</span>
+              <a
+                href={`https://leetcode.com/u/${portfolioData.leetcodeUsername}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-emerald-600 dark:hover:text-neutral-200 transition-colors"
+              >
+                LeetCode
+              </a>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+            <GitHubCalendar />
+            <LeetCodeCalendar />
+          </div>
+        </section>
       </AnimatedSection>
 
       {/* Featured Projects Section */}

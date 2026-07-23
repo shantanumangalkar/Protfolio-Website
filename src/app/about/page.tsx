@@ -120,8 +120,12 @@ export default function About() {
                   key={idx}
                   className="flex items-start gap-4 glass-card rounded-2xl p-4.5 hover:scale-[1.01] hover:border-amber-500/50 dark:hover:border-amber-500/30 transition-all duration-200"
                 >
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-neutral-50 font-mono text-base font-bold text-black dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-200">
-                    {edu.logoInitials || <GraduationCap className="h-5 w-5" />}
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white dark:bg-neutral-900 font-mono text-base font-bold text-black dark:border-neutral-800 dark:text-neutral-200 overflow-hidden p-1">
+                    {edu.logoUrl ? (
+                      <img src={edu.logoUrl} alt={edu.institution} className="h-full w-full object-contain rounded-lg" />
+                    ) : (
+                      edu.logoInitials || <GraduationCap className="h-5 w-5" />
+                    )}
                   </div>
                   <div className="flex-1 space-y-1.5">
                     <h3 className="text-base font-bold text-black dark:text-neutral-50 leading-snug">

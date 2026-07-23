@@ -39,6 +39,7 @@ export interface Project {
 export interface Education {
   institution: string;
   logoInitials?: string;
+  logoUrl?: string;
   degree: string;
   period: string;
   url?: string;
@@ -66,6 +67,7 @@ export interface PortfolioData {
   location: string;
   email: string;
   githubUsername: string;
+  leetcodeUsername?: string;
   socials: SocialLink[];
   techCategories: TechCategory[];
   experience: WorkExperience[];
@@ -87,9 +89,11 @@ export const portfolioData: PortfolioData = {
   location: "Nagpur, Maharashtra, India",
   email: "mangalkarshantanu@gmail.com",
   githubUsername: "shantanumangalkar",
+  leetcodeUsername: "mangalkarshantanu",
   socials: [
     { platform: "GitHub", url: "https://github.com/shantanumangalkar", iconName: "github" },
     { platform: "LinkedIn", url: "https://linkedin.com/in/mangalkarshantanu", iconName: "linkedin" },
+    { platform: "LeetCode", url: "https://leetcode.com/u/mangalkarshantanu", iconName: "code" },
   ],
   techCategories: [
     {
@@ -178,6 +182,7 @@ export const portfolioData: PortfolioData = {
     {
       institution: "St Vincent Pallotti College of Engineering and Technology, Nagpur",
       logoInitials: "VP",
+      logoUrl: "/college-logo.png",
       degree: "B.Tech in Information Technology | CGPA: 8.5",
       period: "Aug 2023 – Jun 2027",
     },
