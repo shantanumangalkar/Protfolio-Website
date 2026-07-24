@@ -48,106 +48,133 @@ export default function LeetCodeCalendar() {
   const username = portfolioData.leetcodeUsername || "mangalkarshantanu";
 
   useEffect(() => {
-    fetch(`/api/leetcode?username=${username}`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (data) {
-          if (typeof data.easySolved === "number") {
-            setStats({
-              easySolved: data.easySolved || 145,
-              mediumSolved: data.mediumSolved || 165,
-              hardSolved: data.hardSolved || 30,
-              totalSolved: data.totalSolved || 340,
-              streak: data.streak || 3,
-              totalActiveDays: data.totalActiveDays || 15,
-            });
-          }
+    let isSubscribed = true;
 
-          if (data.submissionCalendar) {
-            let calendarMap: Record<string, number> = {};
-            try {
-              calendarMap = typeof data.submissionCalendar === "string" 
-                ? JSON.parse(data.submissionCalendar) 
-                : data.submissionCalendar;
-            } catch {
-              calendarMap = {};
+    const fetchLiveData = () => {
+      fetch(`/api/leetcode?username=${username}`)
+        .then((res) => res.json())
+        .then((data) => {
+          if (!isSubscribed) return;
+          if (data) {
+            if (typeof data.easySolved === "number" || typeof data.totalSolved === "number") {
+              setStats({
+                easySolved: data.easySolved ?? 145,
+                mediumSolved: data.mediumSolved ?? 165,
+                hardSolved: data.hardSolved ?? 30,
+                totalSolved: data.totalSolved ?? 340,
+                streak: data.streak ?? 3,
+                totalActiveDays: data.totalActiveDays ?? 15,
+              });
             }
 
-            const dateCountMap = new Map<string, number>();
-            Object.entries(calendarMap).forEach(([timestampStr, countStr]) => {
-              const tsSec = parseInt(timestampStr, 10);
-              if (!isNaN(tsSec)) {
-                const d = new Date(tsSec * 1000);
-                const yyyy = d.getFullYear();
-                const mm = String(d.getMonth() + 1).padStart(2, "0");
-                const dd = String(d.getDate()).padStart(2, "0");
-                const dateStr = `${yyyy}-${mm}-${dd}`;
-                dateCountMap.set(dateStr, (dateCountMap.get(dateStr) || 0) + Number(countStr));
+            if (data.submissionCalendar) {
+              let calendarMap: Record<string, number> = {};
+              try {
+                calendarMap = typeof data.submissionCalendar === "string" 
+                  ? JSON.parse(data.submissionCalendar) 
+                  : data.submissionCalendar;
+              } catch {
+                calendarMap = {};
               }
-            });
 
-            // Generate grid STRICTLY for the last 8 weeks (56 days = 2 months)
-            const now = new Date();
-            const days: DaySubmission[] = [];
-            
-            const curr = new Date(now);
-            curr.setDate(curr.getDate() - 55);
-            const dayOfWeek = curr.getDay();
-            const offsetDays = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
-            curr.setDate(curr.getDate() - offsetDays);
+              const dateCountMap = new Map<string, number>();
+              Object.entries(calendarMap).forEach(([timestampStr, countStr]) => {
+                const tsSec = parseInt(timestampStr, 10);
+                if (!isNaN(tsSec)) {
+                  const d = new Date(tsSec * 1000);
+                  const yyyy = d.getUTCFullYear();
+                  const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
+                  const dd = String(d.getUTCDate()).padStart(2, "0");
+                  const dateStr = `${yyyy}-${mm}-${dd}`;
+                  dateCountMap.set(dateStr, (dateCountMap.get(dateStr) || 0) + Number(countStr));
+                }
+              });
 
-            let totalSubmissions = 0;
+              // Generate grid STRICTLY for the last 8 weeks (56 days = 2 months) ending with current week
+              const now = new Date();
+              const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+              const dayOfWeek = today.getUTCDay();
+              const offsetToMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+              
+              const currentWeekMonday = new Date(today);
+              currentWeekMonday.setUTCDate(today.getUTCDate() - offsetToMonday);
 
-            for (let i = 0; i < 56; i++) {
-              const yyyy = curr.getFullYear();
-              const mm = String(curr.getMonth() + 1).padStart(2, "0");
-              const dd = String(curr.getDate()).padStart(2, "0");
-              const dateStr = `${yyyy}-${mm}-${dd}`;
+              const startDate = new Date(currentWeekMonday);
+              startDate.setUTCDate(currentWeekMonday.getUTCDate() - 49);
 
-              const count = dateCountMap.get(dateStr) || 0;
-              totalSubmissions += count;
+              const days: DaySubmission[] = [];
+              const curr = new Date(startDate);
+              let totalSubmissions = 0;
 
-              let level = 0;
-              if (count >= 10) level = 4;
-              else if (count >= 6) level = 3;
-              else if (count >= 3) level = 2;
-              else if (count >= 1) level = 1;
+              for (let i = 0; i < 56; i++) {
+                const yyyy = curr.getUTCFullYear();
+                const mm = String(curr.getUTCMonth() + 1).padStart(2, "0");
+                const dd = String(curr.getUTCDate()).padStart(2, "0");
+                const dateStr = `${yyyy}-${mm}-${dd}`;
 
-              days.push({ count, level, dateStr });
-              curr.setDate(curr.getDate() + 1);
+                const count = dateCountMap.get(dateStr) || 0;
+                totalSubmissions += count;
+
+                let level = 0;
+                if (count >= 10) level = 4;
+                else if (count >= 6) level = 3;
+                else if (count >= 3) level = 2;
+                else if (count >= 1) level = 1;
+
+                days.push({ count, level, dateStr });
+                curr.setUTCDate(curr.getUTCDate() + 1);
+              }
+
+              const weeksArr: DaySubmission[][] = [];
+              for (let i = 0; i < days.length; i += 7) {
+                weeksArr.push(days.slice(i, i + 7));
+              }
+
+              setLiveWeeks(weeksArr);
+              setLiveTotal(totalSubmissions);
+              setIsLiveSynced(true);
             }
-
-            const weeksArr: DaySubmission[][] = [];
-            for (let i = 0; i < days.length; i += 7) {
-              weeksArr.push(days.slice(i, i + 7));
-            }
-
-            setLiveWeeks(weeksArr);
-            setLiveTotal(totalSubmissions);
-            setIsLiveSynced(true);
           }
-        }
-      })
-      .catch((err) => {
-        console.warn("Could not fetch live LeetCode calendar via proxy:", err);
-      });
+        })
+        .catch((err) => {
+          console.warn("Could not fetch live LeetCode calendar via proxy:", err);
+        });
+    };
+
+    fetchLiveData();
+
+    // Auto-poll every 30s for live updates
+    const interval = setInterval(fetchLiveData, 30000);
+
+    // Instant update on tab focus when user returns from LeetCode
+    const onFocus = () => fetchLiveData();
+    window.addEventListener("focus", onFocus);
+
+    return () => {
+      isSubscribed = false;
+      clearInterval(interval);
+      window.removeEventListener("focus", onFocus);
+    };
   }, [username]);
 
   // Fallback 8-week (56-day) dataset
-  const { fallbackWeeks, periodString, fallbackTotal } = useMemo(() => {
+  const { fallbackWeeks, fallbackTotal } = useMemo(() => {
     const now = new Date();
-    const currentMonthIndex = now.getMonth();
-    const lastMonthIndex = (currentMonthIndex - 1 + 12) % 12;
+    const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    const dayOfWeek = today.getUTCDay();
+    const offsetToMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+    
+    const currentWeekMonday = new Date(today);
+    currentWeekMonday.setUTCDate(today.getUTCDate() - offsetToMonday);
 
-    const lastMonthName = months[lastMonthIndex];
-    const currentMonthName = months[currentMonthIndex];
-    const periodString = `${lastMonthName} - ${currentMonthName}`;
+    const startDate = new Date(currentWeekMonday);
+    startDate.setUTCDate(currentWeekMonday.getUTCDate() - 49);
 
-    const totalDays = 56;
     const seed = username.length * 7 + 13;
-
     const data: DaySubmission[] = [];
-    for (let i = 0; i < totalDays; i++) {
+    const curr = new Date(startDate);
+
+    for (let i = 0; i < 56; i++) {
       const level = Math.max(
         0,
         Math.floor(
@@ -159,7 +186,12 @@ export default function LeetCodeCalendar() {
         )
       );
       const count = level === 0 ? 0 : level * 2 + Math.floor(Math.sin(i * 1.5) * 1.5) + 1;
-      data.push({ level: Math.min(4, level), count, dateStr: "" });
+      const yyyy = curr.getUTCFullYear();
+      const mm = String(curr.getUTCMonth() + 1).padStart(2, "0");
+      const dd = String(curr.getUTCDate()).padStart(2, "0");
+      const dateStr = `${yyyy}-${mm}-${dd}`;
+      data.push({ level: Math.min(4, level), count, dateStr });
+      curr.setUTCDate(curr.getUTCDate() + 1);
     }
 
     const fallbackTotal = data.reduce((acc, curr) => acc + curr.count, 0);
@@ -169,23 +201,54 @@ export default function LeetCodeCalendar() {
       weeksArr.push(data.slice(i, i + 7));
     }
 
-    return { fallbackWeeks: weeksArr, periodString, fallbackTotal };
+    return { fallbackWeeks: weeksArr, fallbackTotal };
   }, [username]);
 
   const rawWeeks = liveWeeks || fallbackWeeks;
   const weeks = useMemo(() => rawWeeks.slice(-8), [rawWeeks]);
   const totalSubmissions = liveTotal !== null ? liveTotal : fallbackTotal;
 
+  // Dynamically derive month labels based on the exact displayed week columns
   const monthLabels = useMemo(() => {
-    const now = new Date();
-    const currentMonthIndex = now.getMonth();
-    const lastMonthIndex = (currentMonthIndex - 1 + 12) % 12;
+    if (!weeks || weeks.length === 0) return [];
+    const labels: { text: string; offset: number }[] = [];
+    let prevMonth = -1;
 
-    return [
-      { text: months[lastMonthIndex], offset: 0 },
-      { text: months[currentMonthIndex], offset: 4 },
-    ];
-  }, []);
+    weeks.forEach((week, weekIdx) => {
+      const firstDayStr = week[0]?.dateStr;
+      if (firstDayStr) {
+        const parts = firstDayStr.split("-");
+        if (parts.length === 3) {
+          const monthIdx = parseInt(parts[1], 10) - 1;
+          if (!isNaN(monthIdx) && monthIdx !== prevMonth) {
+            labels.push({ text: months[monthIdx], offset: weekIdx });
+            prevMonth = monthIdx;
+          }
+        }
+      }
+    });
+
+    return labels;
+  }, [weeks]);
+
+  // Dynamically derive header period string (e.g. "Jun - Jul") from displayed weeks
+  const periodString = useMemo(() => {
+    if (!weeks || weeks.length === 0) return "";
+    const firstDayStr = weeks[0]?.[0]?.dateStr;
+    const lastDayStr = weeks[weeks.length - 1]?.[6]?.dateStr;
+
+    if (firstDayStr && lastDayStr) {
+      const firstMonthIdx = parseInt(firstDayStr.split("-")[1], 10) - 1;
+      const lastMonthIdx = parseInt(lastDayStr.split("-")[1], 10) - 1;
+      if (!isNaN(firstMonthIdx) && !isNaN(lastMonthIdx)) {
+        if (firstMonthIdx === lastMonthIdx) {
+          return months[firstMonthIdx];
+        }
+        return `${months[firstMonthIdx]} - ${months[lastMonthIdx]}`;
+      }
+    }
+    return "";
+  }, [weeks]);
 
   if (!mounted) {
     return (
