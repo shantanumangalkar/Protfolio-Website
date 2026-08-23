@@ -380,9 +380,9 @@ export default function ChatAssistant() {
     window.speechSynthesis.speak(utterance);
   }, []);
 
-  // Low-latency Inworld Streaming Audio Player (starts playback in ~500ms)
+  // Inworld AI Vikram Voice Audio Player with Blob conversion & fallback
   const speakText = useCallback(
-    (text: string) => {
+    async (text: string) => {
       if (!isTtsEnabled) return;
 
       // Cancel any ongoing audio immediately
@@ -411,28 +411,41 @@ export default function ChatAssistant() {
       try {
         setIsSpeaking(true);
 
-        // Direct HTTP chunked streaming endpoint begins audio buffer playback immediately
-        const audioUrl = `/api/tts?text=${encodeURIComponent(cleanSpeech.slice(0, 1600))}`;
-        const audio = new Audio(audioUrl);
-        audioPlayerRef.current = audio;
-
-        audio.onplay = () => setIsSpeaking(true);
-        audio.onended = () => {
-          setIsSpeaking(false);
-          audioPlayerRef.current = null;
-        };
-        audio.onerror = () => {
-          console.warn("Inworld streaming audio playback error, falling back to browser voice");
-          audioPlayerRef.current = null;
-          speakWithBrowserTts(cleanSpeech);
-        };
-
-        audio.play().catch((err) => {
-          console.warn("Audio play() interrupted or pending user interaction:", err);
-          setIsSpeaking(false);
+        const res = await fetch("/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: cleanSpeech.slice(0, 1600) }),
         });
+
+        if (res.ok) {
+          const blob = await res.blob();
+          if (blob && blob.size > 500) {
+            const blobUrl = URL.createObjectURL(blob);
+            const audio = new Audio(blobUrl);
+            audioPlayerRef.current = audio;
+
+            audio.onplay = () => setIsSpeaking(true);
+            audio.onended = () => {
+              setIsSpeaking(false);
+              URL.revokeObjectURL(blobUrl);
+              audioPlayerRef.current = null;
+            };
+            audio.onerror = (e) => {
+              console.warn("Audio playback error:", e);
+              setIsSpeaking(false);
+              URL.revokeObjectURL(blobUrl);
+              audioPlayerRef.current = null;
+              speakWithBrowserTts(cleanSpeech);
+            };
+
+            await audio.play();
+            return;
+          }
+        }
+        // If /api/tts returns non-ok or empty, use browser fallback
+        speakWithBrowserTts(cleanSpeech);
       } catch (err) {
-        console.warn("TTS streaming initialization failed, using browser fallback:", err);
+        console.warn("Inworld TTS error, using browser fallback:", err);
         speakWithBrowserTts(cleanSpeech);
       }
     },
