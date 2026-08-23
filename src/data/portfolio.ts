@@ -92,7 +92,7 @@ export const portfolioData: PortfolioData = {
   leetcodeUsername: "mangalkarshantanu",
   socials: [
     { platform: "GitHub", url: "https://github.com/shantanumangalkar", iconName: "github" },
-    { platform: "LinkedIn", url: "https://linkedin.com/in/mangalkarshantanu", iconName: "linkedin" },
+    { platform: "LinkedIn", url: "https://www.linkedin.com/in/shantanu-mangalkar-3825b42a7/", iconName: "linkedin" },
     { platform: "LeetCode", url: "https://leetcode.com/u/mangalkarshantanu", iconName: "code" },
   ],
   techCategories: [
@@ -183,7 +183,7 @@ export const portfolioData: PortfolioData = {
       institution: "St Vincent Pallotti College of Engineering and Technology, Nagpur",
       logoInitials: "VP",
       logoUrl: "/college-logo.png",
-      degree: "B.Tech in Information Technology | CGPA: 8.5",
+      degree: "B.Tech in Information Technology | CGPA: 8.4",
       period: "Aug 2023 – Jun 2027",
     },
   ],

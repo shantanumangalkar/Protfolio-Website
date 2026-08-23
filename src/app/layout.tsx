@@ -5,7 +5,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import AnimatedBackground from "@/components/AnimatedBackground";
-import WelcomeMascot from "@/components/WelcomeMascot";
+import ChatAssistant from "@/components/ChatAssistant";
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -57,7 +57,7 @@ export default function RootLayout({
             {children}
           </main>
           <Footer />
-          <WelcomeMascot />
+          <ChatAssistant />
         </ThemeProvider>
       </body>
     </html>
