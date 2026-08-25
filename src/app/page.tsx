@@ -99,6 +99,7 @@ export default function Home() {
               alt={portfolioData.name}
               fill
               priority
+              loading="eager"
               sizes="(max-width: 768px) 112px, 128px"
               className="object-cover"
             />

@@ -8,42 +8,112 @@ interface ChatMessage {
 }
 
 const CANDIDATE_MODELS = [
-  "gemini-3.7-flash",
-  "gemini-3.5-flash",
+  "gemini-3.5-flash-lite",
+  "gemini-flash-lite-latest",
+  "gemini-3.1-flash-lite-preview",
   "gemini-3.6-flash",
+  "gemini-3.5-flash",
 ];
+
+// Helper to timeout slow model requests
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((_, reject) =>
+      setTimeout(() => reject(new Error(`Model request timed out after ${ms}ms`)), ms)
+    ),
+  ]);
+}
 
 // Intelligent local fallback when cloud LLMs hit temporary free-tier rate limits (429/503)
 function getLocalKnowledgeReply(query: string): string {
-  const q = query.toLowerCase();
+  const q = query.toLowerCase().trim();
+
+  const isGreeting =
+    q === "hi" ||
+    q === "hello" ||
+    q === "hey" ||
+    q === "hii" ||
+    q === "hiii" ||
+    q === "hlo" ||
+    q === "hey there" ||
+    q === "namaste" ||
+    q === "namaskar" ||
+    q.startsWith("hi ") ||
+    q.startsWith("hello ") ||
+    q.startsWith("hey ");
+
+  const isMarathi =
+    q.includes("marathi") ||
+    q.includes("मराठी") ||
+    q.includes("सांगा") ||
+    q.includes("माहिती") ||
+    q.includes("आहे") ||
+    q.includes("नाही") ||
+    q.includes("बद्दल") ||
+    q.includes("काय") ||
+    q.includes("कसा") ||
+    q.includes("कशी") ||
+    q.includes("का") ||
+    q.includes("करा") ||
+    q.includes("बोल") ||
+    q.includes("येते") ||
+    q.includes("येतो");
 
   const isHindi =
     /[\u0900-\u097F]/.test(query) ||
+    q.includes("hindi") ||
+    q.includes("हिंदी") ||
     q.includes("kya") ||
     q.includes("kaise") ||
     q.includes("batao") ||
     q.includes("bataiye") ||
     q.includes("bare mein") ||
-    q.includes("kaun");
+    q.includes("kaun") ||
+    q.includes("bolo") ||
+    q.includes("aata");
 
-  const isMarathi =
-    q.includes("सांगा") ||
-    q.includes("माहिती") ||
-    q.includes("आहे") ||
-    q.includes("बद्दल") ||
-    q.includes("का") ||
-    q.includes("काय");
+  if (isGreeting) {
+    if (isMarathi) {
+      return "नमस्कार! 😄 मी शांतनूचा AI असिस्टंट आहे. तुम्ही शांतनूचे प्रोजेक्ट्स (जसे की KisanBandhu RAG, Kisan Bandhu, ChitChat), त्याचे Java & Spring Boot स्किल्स किंवा हॅकॅथॉनबद्दल काहीही विचारू शकता! मी तुम्हाला कशी मदत करू?";
+    }
+    if (isHindi) {
+      return "नमस्ते! 😄 मैं शांतनु का AI असिस्टेंट हूँ। आप शांतनु के प्रोजेक्ट्स (जैसे KisanBandhu RAG Bot, Kisan Bandhu, ChitChat), उनकी Java & Spring Boot स्किल्स, या हैकथॉन के बारे में कुछ भी पूछ सकते हैं!";
+    }
+    return "Hey there! 👋 I'm Shantanu's AI assistant. Feel free to ask me anything about his projects (like **KisanBandhu RAG Bot**, **Kisan Bandhu**, or **ChitChat**), his **Java & Spring Boot** stack, hackathons, or research!";
+  }
 
   if (isMarathi) {
-    if (q.includes("प्रोजेक्ट") || q.includes("project") || q.includes("काम")) {
-      return "शांतनूने **Kisan Bandhu** (कॉन्ट्रॅक्ट फार्मिंग प्लॅटफॉर्म), **ChitChat** (एन्ड-टू-एन्ड एन्क्रिप्टेड रिअल-टाइम चॅट) आणि **KisanBandhu RAG** (Spring AI व pgvector वर आधारित फार्मिंग बॉट) यांसारखे उत्कृष्ट प्रोजेक्ट्स बनवले आहेत! 🚀";
+    if (q.includes("speak") || q.includes("talk") || q.includes("बोल") || q.includes("येते") || q.includes("येतो") || q.includes("can u") || q.includes("can you")) {
+      return "होय, नक्कीच! 😄 मी मराठीत अगदी अस्खलितपणे बोलू शकतो. शांतनू मांगळकर हा नागपूरचा आहे आणि मी त्याचा AI असिस्टंट आहे. तुम्हाला शांतनूच्या प्रोजेक्ट्स, स्किल्स, हॅकॅथॉन किंवा अनुभवाबद्दल काय जाणून घ्यायला आवडेल?";
     }
-    return "नमस्कार! 😄 शांतनू मांगळकर हा नागपूरचा एक उत्साही सॉफ्टवेअर डेव्हलपर आहे. त्याची मुख्य ताकद **Java, Spring Boot, REST APIs आणि PostgreSQL** मध्ये आहे. तो **3× नॅशनल हॅकॅथॉन विजेता** आहे आणि त्याचे 2 रिसर्च पेपर्स (IEEE सह) प्रकाशित झाले आहेत!";
+    if (q.includes("rag") || q.includes("शेती") || q.includes("farmer") || q.includes("icar") || q.includes("pgvector")) {
+      return "**KisanBandhu RAG Bot** हा शांतनूने विकसित केलेला AI-आधारित, बहुभाषिक व्हॉइस आणि चॅट शेती सल्लागार बॉट आहे! 🌾\n\n### 🚜 मुख्य वैशिष्ट्ये व आर्किटेक्चर:\n1. **ICAR डेटासेट**: भारतीय कृषी संशोधन परिषदेच्या (ICAR) अधिकृत शेतीविषयक ज्ञानावर आधारित.\n2. **Spring AI & Supabase pgvector**: शेतकऱ्यांचे प्रश्न (आवाज किंवा मजकूर) वेक्टर एम्बेडिंग्समध्ये रूपांतरित करून Supabase pgvector मध्ये शोधले जातात.\n3. **अचूक उत्तरे**: पिकांची लागवड, कीड-रोग व्यवस्थापन, माती परीक्षण, खते व सिंचन यावर अचूक मार्गदर्शन मिळते.\n\n🔗 **Live Demo**: [kisanbandhu-rag-bot-1.onrender.com](https://kisanbandhu-rag-bot-1.onrender.com)\n🛠️ **Tech Stack**: Java, Spring Boot, Spring AI, Supabase PostgreSQL, pgvector, LLMs.";
+    }
+    if (q.includes("प्रोजेक्ट") || q.includes("project") || q.includes("काम") || q.includes("kisan") || q.includes("chitchat")) {
+      return "शांतनूने अनेक उत्कृष्ट प्रोजेक्ट्स बनवले आहेत! 🚀\n\n1. **KisanBandhu RAG Bot**: Spring AI, Supabase pgvector आणि ICAR डेटासेटवर आधारित बहुभाषिक शेती सल्लागार व्हॉइस व चॅट बॉट.\n2. **Kisan Bandhu**: AI आधारित कॉन्ट्रॅक्ट फार्मिंग प्लॅटफॉर्म.\n3. **ChitChat**: End-to-End Encrypted रिअल-टाइम सुरक्षित चॅट ॲप.\n4. **Camera Mapping System**: पोलीस तपासासाठी जिओस्पेशिअल मॅपिंग प्रणाली.";
+    }
+    if (q.includes("skill") || q.includes("stack") || q.includes("कौशल्य") || q.includes("java")) {
+      return "शांतनूची मुख्य ताकद **Java** मध्ये आहे! ☕ त्याचे मुख्य कौशल्य: **Spring Boot, REST APIs, Spring Security, JWT, PostgreSQL, PostGIS, MySQL, React, WebSockets आणि Spring AI**.";
+    }
+    if (q.includes("hackathon") || q.includes("बक्षीस") || q.includes("जिंकले") || q.includes("award")) {
+      return "हो नक्कीच! 🏆 शांतनू **3× राष्ट्रीय पातळीवरील हॅकॅथॉन विजेता** आहे (Rising India Hackathon, Hackathonix आणि Technex Hackathon)!";
+    }
+    if (q.includes("contact") || q.includes("email") || q.includes("संपर्क") || q.includes("hire")) {
+      return "तुम्ही शांतनूशी थेट ईमेलवर संपर्क साधू शकता: **mangalkarshantanu@gmail.com** किंवा त्याच्या [LinkedIn प्रोफाइल](https://www.linkedin.com/in/shantanu-mangalkar-3825b42a7/) वर!";
+    }
+    return "नमस्कार! 😄 शांतनू मांगळकर हा नागपूरचा एक उत्साही सॉफ्टवेअर डेव्हलपर आहे (B.Tech IT, CGPA 8.4/10). त्याची मुख्य ताकद **Java, Spring Boot, REST APIs आणि PostgreSQL** मध्ये आहे. तो **3× नॅशनल हॅकॅथॉन विजेता** आहे आणि त्याचे 2 रिसर्च पेपर्स (IEEE सह) प्रकाशित झाले आहेत! तुम्हाला त्याच्याबद्दल आणखी काय जाणून घ्यायचे आहे?";
   }
 
   if (isHindi) {
+    if (q.includes("speak") || q.includes("talk") || q.includes("bolo") || q.includes("aata") || q.includes("can u") || q.includes("can you")) {
+      return "हाँ, बिल्कुल! 😄 मैं हिंदी में बहुत अच्छी तरह से बात कर सकता हूँ। मैं शांतनु का AI असिस्टेंट हूँ। आप शांतनु के प्रोजेक्ट्स, स्किल्स, हैकथॉन या करियर के बारे में कुछ भी पूछ सकते हैं!";
+    }
+    if (q.includes("rag") || q.includes("kisanbandhu rag") || q.includes("icar") || q.includes("kheti") || q.includes("kisan rag")) {
+      return "**KisanBandhu RAG Bot** शांतनु द्वारा बनाया गया एक AI-पावर्ड, बहुभाषी **वॉइस और चैट एग्रीकल्चरल असिस्टेंट** है! 🌾\n\n### 🚜 यह कैसे काम करता है:\n1. **ICAR नॉलेज बेस**: भारतीय कृषि अनुसंधान परिषद (ICAR) के विश्वसनीय डेटासेट पर आधारित।\n2. **Spring AI & Supabase pgvector**: किसानों के सवाल वेक्टर एम्बेडिंग्स में बदलकर Supabase pgvector डेटाबेस में सिमेंटिक सर्च किए जाते हैं।\n3. **सटीक सलाह**: फसल बुवाई, कीट-रोग नियंत्रण, खाद, सिंचाई और मौसम से जुड़ी सटीक जानकारी मिलती है।\n\n🔗 **Live Demo**: [kisanbandhu-rag-bot-1.onrender.com](https://kisanbandhu-rag-bot-1.onrender.com)\n🛠️ **Tech Stack**: Java, Spring Boot, Spring AI, Supabase PostgreSQL, pgvector, LLMs.";
+    }
     if (q.includes("project") || q.includes("kisan") || q.includes("chitchat") || q.includes("kaam")) {
-      return "Shantanu ne kayi solid projects banaye hain! 😄\n\n1. **Kisan Bandhu**: AI-powered contract farming platform.\n2. **ChitChat**: End-to-End Encrypted real-time chat app jisme auto-destruct rooms hain.\n3. **KisanBandhu RAG**: Multilingual farmer AI advisor using Spring AI & pgvector.\n4. **Camera Mapping System**: Police investigation ke liye geospatial mapping system (Northern Lights Analytics internship ke dauran).";
+      return "Shantanu ne kayi solid projects banaye hain! 😄\n\n1. **KisanBandhu RAG Bot**: AI-powered multilingual voice and chat agricultural assistant (Java, Spring Boot, Spring AI, Supabase pgvector & ICAR datasets).\n2. **Kisan Bandhu**: Full-stack AI contract farming platform.\n3. **ChitChat**: End-to-End Encrypted real-time chat app jisme auto-destruct rooms hain.\n4. **Camera Mapping System**: Police investigation ke liye geospatial mapping system (Northern Lights Analytics internship ke dauran).";
     }
     if (q.includes("hackathon") || q.includes("jeet") || q.includes("winner")) {
       return "Haan bilkul! 🏆 Shantanu **3× National-Level Hackathon Winner** hain (Rising India Hackathon, Hackathonix, aur Technex Hackathon)!";
@@ -55,8 +125,11 @@ function getLocalKnowledgeReply(query: string): string {
   }
 
   // English fallback
+  if (q.includes("rag") || q.includes("kisanbandhu rag") || q.includes("icar") || q.includes("farming assistant") || q.includes("agriculture")) {
+    return "**KisanBandhu RAG Bot** is an AI-powered, multilingual **voice and chat agricultural assistant** designed to provide farmers with reliable and easy-to-understand farming guidance.\n\n### 🌾 Key Highlights & Architecture:\n- **ICAR Datasets**: Knowledge sourced directly from the Indian Council of Agricultural Research (ICAR) for grounded crop and disease guidance.\n- **Spring AI & pgvector**: Farmer queries (voice/text) are converted into vector embeddings and matched against a **Supabase PostgreSQL pgvector database** via semantic similarity.\n- **Context-Aware AI**: The retrieved context is passed to the LLM to deliver accurate, hallucination-free advice in Marathi, Hindi, and English.\n- **Topics Covered**: Crop cultivation cycles, pest/disease management, soil prep, irrigation, and fertilizers.\n\n🔗 **Live Demo**: [kisanbandhu-rag-bot-1.onrender.com](https://kisanbandhu-rag-bot-1.onrender.com)\n🛠️ **Tech Stack**: Java, Spring Boot, Spring AI, Supabase PostgreSQL, pgvector, LLM & Embedding Models.";
+  }
   if (q.includes("project") || q.includes("kisan") || q.includes("chitchat") || q.includes("build")) {
-    return "Shantanu loves building practical systems! 🚀 Here are his flagship projects:\n\n- **Kisan Bandhu**: AI-powered contract farming platform connecting farmers and buyers with AI disease diagnosis.\n- **ChitChat**: End-to-End Encrypted real-time chat with ECDH key exchange & room self-destruction.\n- **KisanBandhu RAG**: Multilingual AI advisory bot using Java, Spring AI, and Supabase pgvector.\n- **Police Camera Mapping System**: Geospatial mapping platform developed during his internship at Northern Lights Analytics.";
+    return "Shantanu loves building practical systems! 🚀 Here are his flagship projects:\n\n- **KisanBandhu RAG Bot**: AI-powered, multilingual voice & chat agricultural assistant with ICAR-based RAG using Java, Spring Boot, Spring AI, and Supabase pgvector.\n- **Kisan Bandhu**: Contract farming platform connecting farmers and buyers with AI crop disease diagnosis and smart matching.\n- **ChitChat**: End-to-End Encrypted real-time messaging with ECDH key exchange & room self-destruction.\n- **Police Camera Mapping System**: Geospatial mapping platform developed during his internship at Northern Lights Analytics.";
   }
   if (q.includes("skill") || q.includes("stack") || q.includes("tech") || q.includes("java")) {
     return "Shantanu's strongest language is **Java** ☕. His core stack includes **Spring Boot, Spring MVC, REST APIs, Spring Security, JWT, PostgreSQL, PostGIS, MySQL, MongoDB, React, WebSockets, and STOMP**.";
@@ -72,12 +145,15 @@ function getLocalKnowledgeReply(query: string): string {
 }
 
 export async function POST(req: NextRequest) {
+  let userMessage = "";
   try {
     const body = await req.json();
     const { message, history } = body as {
       message: string;
       history?: ChatMessage[];
     };
+
+    userMessage = typeof message === "string" ? message : "";
 
     if (!message || typeof message !== "string" || !message.trim()) {
       return NextResponse.json(
@@ -123,34 +199,33 @@ export async function POST(req: NextRequest) {
     });
 
     let replyText = "";
-    let lastError: unknown = null;
 
-    // Try candidate models in resilient fallback sequence
+    // Sequential fallback with active high-quota models
     for (const model of CANDIDATE_MODELS) {
       try {
-        const response = await ai.models.generateContent({
-          model,
-          contents: formattedContents,
-          config: {
-            systemInstruction: SHANTANU_SYSTEM_PROMPT,
-            temperature: 0.6,
-            maxOutputTokens: 4096,
-          },
-        });
+        const response = await withTimeout(
+          ai.models.generateContent({
+            model,
+            contents: formattedContents,
+            config: {
+              systemInstruction: SHANTANU_SYSTEM_PROMPT,
+              temperature: 0.6,
+              maxOutputTokens: 800,
+            },
+          }),
+          4000
+        );
 
         if (response.text && response.text.trim()) {
           replyText = response.text.trim();
           break;
         }
       } catch (modelErr: unknown) {
-        lastError = modelErr;
-        console.warn(`Model ${model} failed, attempting next fallback model...`);
+        console.warn(`Model ${model} failed, trying next candidate...`);
       }
     }
 
-    // If cloud models encountered temporary rate limits (429/503), use smart local knowledge base
     if (!replyText) {
-      console.warn("All cloud Gemini models exhausted/rate-limited. Serving local knowledge response.", lastError);
       replyText = getLocalKnowledgeReply(message);
     }
 
@@ -161,8 +236,7 @@ export async function POST(req: NextRequest) {
       error instanceof Error ? error.message : "Internal server error";
 
     return NextResponse.json({
-      reply:
-        "Shantanu Mangalkar is a Software Developer specializing in Java, Spring Boot, and PostgreSQL. Feel free to ask about his projects, hackathon achievements, research, or email him at mangalkarshantanu@gmail.com!",
+      reply: getLocalKnowledgeReply(userMessage),
       details: errorMessage,
     });
   }

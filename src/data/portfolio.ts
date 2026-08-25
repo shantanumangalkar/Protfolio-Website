@@ -156,6 +156,17 @@ export const portfolioData: PortfolioData = {
   ],
   projects: [
     {
+      title: "KisanBandhu RAG Bot",
+      description: "AI-powered, multilingual voice & chat agricultural assistant delivering ICAR-grounded farming guidance using Spring AI, Supabase PostgreSQL, and pgvector semantic search.",
+      detailedDescription: "An AI-powered, multilingual voice and chat agricultural assistant designed to provide farmers with reliable and easy-to-understand farming guidance. The system uses Retrieval-Augmented Generation (RAG) with agricultural knowledge sourced from ICAR datasets. Farmer queries are converted into embeddings and matched against relevant information stored in a Supabase pgvector database, which is then provided to the LLM for accurate, context-aware responses across crop cultivation, pest/disease management, soil prep, irrigation, and fertilizers.",
+      techStack: ["Java", "Spring Boot", "Spring AI", "Supabase", "pgvector", "PostgreSQL", "LLMs", "RAG"],
+      liveUrl: "https://kisanbandhu-rag-bot-1.onrender.com",
+      githubUrl: "https://github.com/shantanumangalkar",
+      featured: true,
+      imageSlug: "springboot",
+      imageUrl: "/projects/kisanbandhu-rag.png",
+    },
+    {
       title: "Kisan Bandhu: Contract Farming Platform",
       description: "Full-stack contract farming platform with smart contract matching, RAG model farming guidance, real-time price updates, weather forecasts, and secure payment integrations.",
       detailedDescription: "Developed a full-stack contract farming platform using Java, Spring Boot, React, MySQL, and REST APIs. Implemented a RAG model trained on ICAR datasets to provide personalized farming guidance, smart contract matching, real-time mandi price updates, weather forecasting, and an integrated payment gateway.",

@@ -92,6 +92,7 @@ export default function PhotoHighlights({
                   src={photo.src}
                   alt=""
                   fill
+                  sizes="(max-width: 640px) 100vw, 33vw"
                   aria-hidden
                   className="object-cover blur-xl opacity-30 scale-110 pointer-events-none"
                 />

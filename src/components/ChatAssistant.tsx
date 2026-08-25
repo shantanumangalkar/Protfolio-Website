@@ -222,7 +222,7 @@ export default function ChatAssistant() {
             clearTimeout(speechSilenceTimerRef.current);
           }
 
-          // Auto-stop recognition after 1.1 seconds of silence, triggering onend and auto-send
+          // Auto-stop recognition after 600ms of silence for instant snappy voice response
           speechSilenceTimerRef.current = setTimeout(() => {
             if (latestTranscriptRef.current.trim()) {
               try {
@@ -231,7 +231,7 @@ export default function ChatAssistant() {
                 // ignore
               }
             }
-          }, 1100);
+          }, 600);
         };
 
         recognition.onerror = (event: any) => {
@@ -294,64 +294,126 @@ export default function ChatAssistant() {
     };
   }, []);
 
-  // Fallback browser speech synthesis
-  const speakWithBrowserTts = useCallback((cleanSpeech: string) => {
+  // Strict male-only browser speech synthesis with Indian accent & multilingual support
+  const speakWithBrowserTts = useCallback((rawSpeech: string) => {
     if (typeof window === "undefined" || !window.speechSynthesis) {
       setIsSpeaking(false);
       return;
     }
 
+    // Comprehensive speech text cleaning for natural human pronunciation
+    const cleanSpeech = rawSpeech
+      .replace(/\*\*(.*?)\*\*/g, "$1")
+      .replace(/`(.*?)`/g, "$1")
+      .replace(/\[(.*?)\]\((.*?)\)/g, "$1")
+      .replace(/https?:\/\/\S+/g, "")
+      .replace(/3[x×]/gi, "3 times ")
+      .replace(/2[x×]/gi, "2 times ")
+      .replace(/\bE2EE\b/gi, "End to End Encrypted")
+      .replace(/\bRAG\b/gi, "Rag")
+      .replace(/\bAI\b/gi, "A I")
+      .replace(/\bICAR\b/gi, "I C A R")
+      .replace(/\bLLM\b/gi, "L L M")
+      .replace(/\bLLMs\b/gi, "L L Ms")
+      .replace(/[•*#_~—–|]/g, " ")
+      .replace(/[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, "")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    if (!cleanSpeech) return;
+
     const isDevanagari = /[\u0900-\u097F]/.test(cleanSpeech);
+    const textLower = cleanSpeech.toLowerCase();
+    const isMarathi =
+      textLower.includes("शांतनू") ||
+      textLower.includes("आहे") ||
+      textLower.includes("नाही") ||
+      textLower.includes("बद्दल") ||
+      textLower.includes("करा") ||
+      textLower.includes("सांगा") ||
+      textLower.includes("शक्य") ||
+      textLower.includes("होय");
+
     const voices = window.speechSynthesis.getVoices();
 
+    // 100% Strict Female Voice Filter - Exclude ALL female voices
     const isFemaleVoice = (v: SpeechSynthesisVoice) => {
       const name = (v.name || "").toLowerCase();
+      const lang = (v.lang || "").toLowerCase();
       const femaleKeywords = [
         "female", "woman", "girl", "neerja", "heera", "swara", "aditi", 
         "priya", "zira", "samantha", "victoria", "karen", "moira", "tessa", 
         "fiona", "veena", "leena", "ananya", "kavya", "maya", "hazel", 
         "susan", "catherina", "irina", "ayumi", "yuna", "helena", "eva", 
-        "sabina", "elsa", "hermione", "cortana", "siri", "google us english", 
-        "google uk english female", "google हिन्दी"
+        "sabina", "elsa", "hermione", "cortana", "siri", "kalpana", "shruti",
+        "pallavi", "geeta", "pooja", "sunita", "rekha", "sangeeta", "manisha",
+        "google us english", "google uk english female", "google हिन्दी"
       ];
-      return femaleKeywords.some((keyword) => name.includes(keyword));
+      return femaleKeywords.some((k) => name.includes(k) || lang.includes(k));
     };
 
-    const isExplicitMaleVoice = (v: SpeechSynthesisVoice) => {
+    const isMaleIndianVoice = (v: SpeechSynthesisVoice) => {
+      if (isFemaleVoice(v)) return false;
       const name = (v.name || "").toLowerCase();
+      const lang = (v.lang || "").toLowerCase();
+      const isIndianLang =
+        lang.includes("en-in") ||
+        lang.includes("en_in") ||
+        lang.includes("hi-in") ||
+        lang.includes("hi_in") ||
+        lang.includes("mr-in") ||
+        lang.includes("mr_in") ||
+        name.includes("india") ||
+        name.includes("hindi") ||
+        name.includes("marathi");
       const maleKeywords = [
-        "david", "mark", "george", "ravi", "mohan", "prabhat", "madhav", 
-        "amit", "rishi", "uk english male", "us english male", "daniel", 
-        "oliver", "arthur", "alex", "fred", "guy", "tom", "james", "male"
+        "ravi", "madhav", "hemant", "prabhat", "mohan", "amit", "rishi", "male", "guy", "david", "george"
       ];
-      return maleKeywords.some((keyword) => name.includes(keyword)) && !isFemaleVoice(v);
+      return isIndianLang && maleKeywords.some((k) => name.includes(k));
     };
 
     let selectedVoice: SpeechSynthesisVoice | undefined;
 
     if (isDevanagari) {
-      selectedVoice = voices.find(
-        (v) =>
-          ((v.lang || "").toLowerCase().includes("hi") ||
-            (v.lang || "").toLowerCase().includes("mr") ||
-            (v.name || "").toLowerCase().includes("hindi")) &&
-          isExplicitMaleVoice(v)
-      );
-    } else {
-      selectedVoice = voices.find(
-        (v) =>
-          (v.name || "").toLowerCase().includes("david") ||
-          (v.name || "").toLowerCase().includes("mark") ||
-          (v.name || "").toLowerCase().includes("ravi") ||
-          (v.name || "").toLowerCase().includes("uk english male")
-      );
+      if (isMarathi) {
+        selectedVoice = voices.find(
+          (v) =>
+            !isFemaleVoice(v) &&
+            ((v.lang || "").toLowerCase().includes("mr") ||
+              (v.name || "").toLowerCase().includes("marathi"))
+        );
+      }
       if (!selectedVoice) {
         selectedVoice = voices.find(
-          (v) => (v.lang || "").toLowerCase().startsWith("en") && isExplicitMaleVoice(v)
+          (v) =>
+            !isFemaleVoice(v) &&
+            ((v.lang || "").toLowerCase().includes("hi") ||
+              (v.name || "").toLowerCase().includes("hindi") ||
+              isMaleIndianVoice(v))
+        );
+      }
+    } else {
+      // Prioritize Indian English male accent for natural authentic pronunciation
+      selectedVoice = voices.find((v) => isMaleIndianVoice(v));
+      if (!selectedVoice) {
+        selectedVoice = voices.find(
+          (v) =>
+            !isFemaleVoice(v) &&
+            ((v.name || "").toLowerCase().includes("ravi") ||
+              (v.name || "").toLowerCase().includes("david") ||
+              (v.name || "").toLowerCase().includes("mark") ||
+              (v.name || "").toLowerCase().includes("george") ||
+              (v.name || "").toLowerCase().includes("daniel"))
+        );
+      }
+      if (!selectedVoice) {
+        selectedVoice = voices.find(
+          (v) => !isFemaleVoice(v) && (v.lang || "").toLowerCase().startsWith("en")
         );
       }
     }
 
+    // Fallback if none matched: any voice that is strictly NOT female
     if (!selectedVoice) {
       selectedVoice = voices.find((v) => !isFemaleVoice(v));
     }
@@ -362,15 +424,15 @@ export default function ChatAssistant() {
       utterance.voice = selectedVoice;
       utterance.lang = selectedVoice.lang;
     } else {
-      utterance.lang = isDevanagari ? "hi-IN" : "en-US";
+      utterance.lang = isDevanagari ? (isMarathi ? "mr-IN" : "hi-IN") : "en-IN";
     }
 
     if (isDevanagari) {
-      utterance.rate = 0.95;
-      utterance.pitch = 0.78;
+      utterance.rate = 0.96;
+      utterance.pitch = 0.85; // Deep masculine tone
     } else {
       utterance.rate = 1.0;
-      utterance.pitch = 0.92;
+      utterance.pitch = 0.85; // Deep masculine tone
     }
 
     utterance.onstart = () => setIsSpeaking(true);
@@ -380,7 +442,7 @@ export default function ChatAssistant() {
     window.speechSynthesis.speak(utterance);
   }, []);
 
-  // Inworld AI Vikram Voice Audio Player with Blob conversion & fallback
+  // High-fidelity speech playback with authentic Indian male neural voice & fallback
   const speakText = useCallback(
     async (text: string) => {
       if (!isTtsEnabled) return;
@@ -395,59 +457,49 @@ export default function ChatAssistant() {
         window.speechSynthesis.cancel();
       }
 
-      // Clean speech text
-      const cleanSpeech = text
-        .replace(/\*\*(.*?)\*\*/g, "$1")
-        .replace(/`(.*?)`/g, "$1")
-        .replace(/\[(.*?)\]\((.*?)\)/g, "$1")
-        .replace(/https?:\/\/\S+/g, "")
-        .replace(/[•*#_-]/g, " ")
-        .replace(/[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, "")
-        .replace(/\n+/g, ". ")
-        .trim();
+      if (!text || !text.trim()) return;
 
-      if (!cleanSpeech) return;
-
+      // 1. High-fidelity Neural Indian Male TTS (/api/tts) for clear Hindi, Marathi & English
       try {
         setIsSpeaking(true);
 
         const res = await fetch("/api/tts", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: cleanSpeech.slice(0, 1600) }),
+          body: JSON.stringify({ text: text.slice(0, 600), voice: "Puck" }),
         });
 
         if (res.ok) {
           const blob = await res.blob();
-          if (blob && blob.size > 500) {
-            const blobUrl = URL.createObjectURL(blob);
-            const audio = new Audio(blobUrl);
+          if (blob.size > 500) {
+            const audioUrl = URL.createObjectURL(blob);
+            const audio = new Audio(audioUrl);
             audioPlayerRef.current = audio;
 
-            audio.onplay = () => setIsSpeaking(true);
             audio.onended = () => {
               setIsSpeaking(false);
-              URL.revokeObjectURL(blobUrl);
+              URL.revokeObjectURL(audioUrl);
               audioPlayerRef.current = null;
             };
-            audio.onerror = (e) => {
-              console.warn("Audio playback error:", e);
+
+            audio.onerror = () => {
               setIsSpeaking(false);
-              URL.revokeObjectURL(blobUrl);
+              URL.revokeObjectURL(audioUrl);
               audioPlayerRef.current = null;
-              speakWithBrowserTts(cleanSpeech);
+              // Fallback to browser synthesis
+              speakWithBrowserTts(text);
             };
 
             await audio.play();
             return;
           }
         }
-        // If /api/tts returns non-ok or empty, use browser fallback
-        speakWithBrowserTts(cleanSpeech);
-      } catch (err) {
-        console.warn("Inworld TTS error, using browser fallback:", err);
-        speakWithBrowserTts(cleanSpeech);
+      } catch (cloudErr) {
+        console.warn("Neural TTS playback failed, trying local browser speech synthesis:", cloudErr);
       }
+
+      // 2. Fallback to browser speech synthesis if offline or network failure
+      speakWithBrowserTts(text);
     },
     [isTtsEnabled, speakWithBrowserTts]
   );

@@ -186,14 +186,19 @@ Duration: December 2025 - Present | Nagpur, India
 - **Camera Mapping System for Police (Internship Project)**:
   - Professional internship project focused on mapping and managing camera information to support police investigations.
   - Stack: Java, Spring Boot, PostgreSQL with PostGIS, secure auth/authorization, REST APIs, geospatial queries.
-- **KisanBandhu RAG - Multilingual Farmer Guidance Bot**:
-  - AI-powered agricultural guidance chatbot designed to help farmers access useful farming information through voice and text conversations.
-  - RAG over ICAR agricultural data for grounded responses.
-  - Supports multilingual interaction in multiple languages.
-  - Backend: Java with Spring Boot.
-  - AI integration: Spring AI for RAG and LLM workflow.
-  - Vector storage & retrieval: Supabase PostgreSQL with pgvector.
-  - RAG Flow: Farmer query -> Retrieval from Supabase pgvector store -> Retrieved context supplied to LLM -> Grounded answer returned via chat or voice.
+- **KisanBandhu RAG Bot - AI Agricultural Voice & Chat Assistant**:
+  - Live Website: https://kisanbandhu-rag-bot-1.onrender.com
+  - Summary: An AI-powered, multilingual voice and chat agricultural assistant engineered specifically to provide farmers with reliable, verified, and easy-to-understand farming guidance in their native languages.
+  - Motivation: Many farmers in India face language barriers and technical complexity when searching for farming advice online. Shantanu built KisanBandhu RAG Bot so farmers can simply speak or type in their local language (Marathi, Hindi, English) and get instant, grounded answers.
+  - Core Architecture & RAG Pipeline:
+    1. **Knowledge Ingestion**: High-quality agricultural research datasets from **ICAR (Indian Council of Agricultural Research)** covering crops, diseases, fertilizers, and soil science are chunked and pre-processed.
+    2. **Vector Embeddings**: Text chunks and farmer queries are converted into high-dimensional vector embeddings using Spring AI and embedding models.
+    3. **Vector Database & Similarity Search**: Embeddings are indexed and stored in a **Supabase PostgreSQL database equipped with pgvector** using cosine similarity / HNSW indexing for rapid semantic retrieval.
+    4. **Context Injection & Generation**: Relevant ICAR agricultural context is retrieved and injected into the LLM prompt to generate grounded, hallucination-free, and practical farming advice.
+    5. **Multilingual Voice & Chat Interface**: Built-in speech-to-text and voice output enabling seamless spoken conversations for farmers.
+  - Topics & Capabilities: Crop cultivation cycles, pest and disease diagnosis, soil preparation, irrigation scheduling, organic & chemical fertilizer recommendations, mandi insights, and agricultural best practices.
+  - Tech Stack: Java, Spring Boot, Spring AI, Supabase PostgreSQL, pgvector, LLM & Embedding Models, REST APIs.
+  - Key Features: Multilingual support • Voice & Chat interaction • ICAR-based agricultural knowledge • Semantic vector search • Context-aware AI responses.
 
 7. Research and Publications:
 - **CNN Based Classification of Lumpy Skin Disease**: Presented at the 2025 4th OPJU International Conference; IEEE DOI: 10.1109/OTCON65728.2025.11070341.
