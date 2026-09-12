@@ -193,6 +193,7 @@ export const portfolioData: PortfolioData = {
       description: "A smart CCTV mapping platform for police that enables camera registration, admin verification, and location-based discovery of verified CCTV cameras. Features interactive mapping, camera coverage details, owner management, and a future-ready 3D digital twin for surveillance analysis.",
       detailedDescription: "A smart CCTV mapping platform for police that enables camera registration, admin verification, and location-based discovery of verified CCTV cameras. Features interactive mapping, camera coverage details, owner management, and a future-ready 3D digital twin for surveillance analysis. Built with high-performance geospatial queries using PostGIS, role-based access control, and intuitive surveillance analytics to streamline police investigations.",
       techStack: ["Java", "Spring Boot", "PostgreSQL", "PostGIS", "React", "Geospatial", "REST APIs"],
+      liveUrl: "https://cameramapping-web.onrender.com/",
       githubUrl: "https://github.com/shantanumangalkar",
       featured: true,
       imageSlug: "springboot",

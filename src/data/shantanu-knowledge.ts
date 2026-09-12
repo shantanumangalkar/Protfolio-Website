@@ -184,6 +184,7 @@ Duration: December 2025 - Present | Nagpur, India
   - Core stack: Java, Spring Boot, React, MySQL, WebSocket, and STOMP.
   - Features: Room-based real-time messaging, JWT authentication & BCrypt password hashing, End-to-End Encryption (E2EE), REST APIs for users/rooms/messages, and a room self-destruct functionality that permanently deletes a room and its messages.
 - **SurakshaNet - Smart CCTV Mapping Platform for Police**:
+  - Live Website: https://cameramapping-web.onrender.com/
   - A smart CCTV mapping platform for police that enables camera registration, admin verification, and location-based discovery of verified CCTV cameras.
   - Features: Interactive mapping, camera coverage details, owner management, and a future-ready 3D digital twin for surveillance analysis.
   - Core stack: Java, Spring Boot, PostgreSQL with PostGIS, React, Mapbox/Geospatial, and REST APIs.
