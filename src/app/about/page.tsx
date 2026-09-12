@@ -12,6 +12,7 @@ import {
 import { portfolioData } from "@/data/portfolio";
 import PhotoHighlights from "@/components/PhotoHighlights";
 import TechStack from "@/components/TechStack";
+import Certifications from "@/components/Certifications";
 import AnimatedSection from "@/components/AnimatedSection";
 
 export default function About() {
@@ -156,6 +157,11 @@ export default function About() {
             })}
           </div>
         </section>
+      </AnimatedSection>
+
+      {/* Certifications */}
+      <AnimatedSection delay={0.32}>
+        <Certifications />
       </AnimatedSection>
 
       {/* Positions of Responsibility */}

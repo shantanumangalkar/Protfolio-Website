@@ -30,6 +30,14 @@ export const metadata: Metadata = {
   description: "B.Tech IT student & Java Backend Developer specializing in Spring Boot, secure REST APIs, and database optimization. IEEE-published researcher.",
   authors: [{ name: "Shantanu Mangalkar" }],
   keywords: ["Java Backend Developer", "Spring Boot Developer", "Shantanu Mangalkar", "software engineer", "developer", "react", "nextjs", "typescript", "IEEE researcher"],
+  icons: {
+    icon: [
+      { url: "/shantanu-avatar.png", sizes: "any" },
+      { url: "/favicon.ico", sizes: "any" },
+    ],
+    shortcut: "/shantanu-avatar.png",
+    apple: "/shantanu-avatar.png",
+  },
 };
 
 export default function RootLayout({

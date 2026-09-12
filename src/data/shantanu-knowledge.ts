@@ -183,9 +183,12 @@ Duration: December 2025 - Present | Nagpur, India
   - Secure room-based real-time communication application built to explore backend security, real-time messaging, and database persistence.
   - Core stack: Java, Spring Boot, React, MySQL, WebSocket, and STOMP.
   - Features: Room-based real-time messaging, JWT authentication & BCrypt password hashing, End-to-End Encryption (E2EE), REST APIs for users/rooms/messages, and a room self-destruct functionality that permanently deletes a room and its messages.
-- **Camera Mapping System for Police (Internship Project)**:
-  - Professional internship project focused on mapping and managing camera information to support police investigations.
-  - Stack: Java, Spring Boot, PostgreSQL with PostGIS, secure auth/authorization, REST APIs, geospatial queries.
+- **SurakshaNet - Smart CCTV Mapping Platform for Police**:
+  - A smart CCTV mapping platform for police that enables camera registration, admin verification, and location-based discovery of verified CCTV cameras.
+  - Features: Interactive mapping, camera coverage details, owner management, and a future-ready 3D digital twin for surveillance analysis.
+  - Core stack: Java, Spring Boot, PostgreSQL with PostGIS, React, Mapbox/Geospatial, and REST APIs.
+  - Key capabilities: High-performance geospatial queries, camera registration & approval workflows, role-based access control (admin verification & police officer access), camera field-of-view visualization, and surveillance analytics.
+  - Resume impact: Improved data accessibility by 45% and reduced investigation time by 30%.
 - **KisanBandhu RAG Bot - AI Agricultural Voice & Chat Assistant**:
   - Live Website: https://kisanbandhu-rag-bot-1.onrender.com
   - Summary: An AI-powered, multilingual voice and chat agricultural assistant engineered specifically to provide farmers with reliable, verified, and easy-to-understand farming guidance in their native languages.
@@ -204,7 +207,14 @@ Duration: December 2025 - Present | Nagpur, India
 - **CNN Based Classification of Lumpy Skin Disease**: Presented at the 2025 4th OPJU International Conference; IEEE DOI: 10.1109/OTCON65728.2025.11070341.
 - **Blockchain Enabled Platform for Transparent Contract Farming in India**: Published in INDJCST.
 
-8. Hackathons and Achievements:
+8. Certifications:
+- **Microsoft Certified: Azure AI Cloud Developer Associate**:
+  - Issued by: Microsoft
+  - Credential Link: https://learn.microsoft.com/en-gb/users/ShantanuMangalkar-4803/credentials/54D26CF467BAAE54
+  - Credential ID: 54D26CF467BAAE54
+  - Verified expertise in Azure AI Services, Generative AI application development, Azure OpenAI, cloud solutions, and semantic search.
+
+9. Hackathons and Achievements:
 - **3x National-Level Hackathon Winner**:
   - Wins associated with: **Rising India Hackathon**, **Hackathonix**, and **Technex Hackathon**.
   - (Exact rankings, prize amounts, and team details are not to be invented unless explicitly provided).
@@ -232,7 +242,7 @@ Duration: December 2025 - Present | Nagpur, India
 
 13. Why Should We Hire Shantanu?
 - Combines practical software development experience with a strong willingness to learn. Strongest in Java and Spring Boot backend development, plus databases, security, REST APIs, React, WebSockets, and AI-integrated applications (Spring AI, pgvector, RAG).
-- Demonstrated real impact: Kisan Bandhu, ChitChat, KisanBandhu RAG, internship at Northern Lights Analytics (45% data accessibility improvement, 30% investigation time reduction), research publications, 3x National Hackathon wins.
+- Demonstrated real impact: Kisan Bandhu, ChitChat, KisanBandhu RAG, SurakshaNet (45% data accessibility improvement, 30% investigation time reduction), research publications, 3x National Hackathon wins.
 - Leadership as CSI Student Chapter President shows communication, teamwork, and ownership beyond coding.
 
 14. Contact and Public Profiles:

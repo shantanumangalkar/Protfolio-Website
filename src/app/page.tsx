@@ -26,6 +26,7 @@ import GitHubCalendar from "@/components/GitHubCalendar";
 import LeetCodeCalendar from "@/components/LeetCodeCalendar";
 import PhotoHighlights from "@/components/PhotoHighlights";
 import ProjectCard from "@/components/ProjectCard";
+import Certifications from "@/components/Certifications";
 import AnimatedSection from "@/components/AnimatedSection";
 
 const GithubIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -121,8 +122,7 @@ export default function Home() {
             </div>
 
             <p className="text-sm leading-relaxed text-black dark:text-neutral-200 font-medium max-w-xl mx-auto md:mx-0">
-              IT B.Tech student building backend systems that actually scale. Currently a Software Engineer Intern at{" "}
-              <span className="font-bold text-black dark:text-white">Northern Lights Analytics</span>.
+              IT B.Tech student building backend systems that actually scale. I enjoy turning ideas into working products through hackathons, research, and practical projects.
             </p>
 
             {/* Quick Stats & Coordinates */}
@@ -437,6 +437,11 @@ export default function Home() {
             ))}
           </div>
         </section>
+      </AnimatedSection>
+
+      {/* Certifications Section */}
+      <AnimatedSection delay={0.58}>
+        <Certifications />
       </AnimatedSection>
 
       {/* Interests & Hobbies Section */}

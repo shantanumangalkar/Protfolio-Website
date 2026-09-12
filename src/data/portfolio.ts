@@ -59,6 +59,16 @@ export interface PositionOfResponsibility {
   period: string;
 }
 
+export interface Certification {
+  title: string;
+  issuer: string;
+  issueDate?: string;
+  credentialUrl: string;
+  credentialId?: string;
+  skills?: string[];
+  logoInitials?: string;
+}
+
 export interface PortfolioData {
   name: string;
   tagline: string;
@@ -74,6 +84,7 @@ export interface PortfolioData {
   projects: Project[];
   education: Education[];
   researchPublications: ResearchPublication[];
+  certifications: Certification[];
   achievements: string[];
   positionsOfResponsibility: PositionOfResponsibility[];
   aboutLongBio: string[];
@@ -164,7 +175,7 @@ export const portfolioData: PortfolioData = {
       githubUrl: "https://github.com/shantanumangalkar",
       featured: true,
       imageSlug: "springboot",
-      imageUrl: "/projects/kisanbandhu-rag.png",
+      imageUrl: "/projects/kisanbandhu-rag-bot.png",
     },
     {
       title: "Kisan Bandhu: Contract Farming Platform",
@@ -176,6 +187,16 @@ export const portfolioData: PortfolioData = {
       featured: true,
       imageSlug: "springboot",
       imageUrl: "/projects/kisan-bandhu.png",
+    },
+    {
+      title: "SurakshaNet",
+      description: "A smart CCTV mapping platform for police that enables camera registration, admin verification, and location-based discovery of verified CCTV cameras. Features interactive mapping, camera coverage details, owner management, and a future-ready 3D digital twin for surveillance analysis.",
+      detailedDescription: "A smart CCTV mapping platform for police that enables camera registration, admin verification, and location-based discovery of verified CCTV cameras. Features interactive mapping, camera coverage details, owner management, and a future-ready 3D digital twin for surveillance analysis. Built with high-performance geospatial queries using PostGIS, role-based access control, and intuitive surveillance analytics to streamline police investigations.",
+      techStack: ["Java", "Spring Boot", "PostgreSQL", "PostGIS", "React", "Geospatial", "REST APIs"],
+      githubUrl: "https://github.com/shantanumangalkar",
+      featured: true,
+      imageSlug: "springboot",
+      imageUrl: "/projects/surakshanet.jpg",
     },
     {
       title: "ChitChat: Realtime Chat Application",
@@ -219,6 +240,16 @@ export const portfolioData: PortfolioData = {
       doi: "10.59256/indjcst.20260501043",
       url: "https://doi.org/10.59256/indjcst.20260501043",
       year: "2026",
+    },
+  ],
+  certifications: [
+    {
+      title: "Microsoft Certified: Azure AI Cloud Developer Associate",
+      issuer: "Microsoft",
+      credentialUrl: "https://learn.microsoft.com/en-gb/users/ShantanuMangalkar-4803/credentials/54D26CF467BAAE54",
+      credentialId: "54D26CF467BAAE54",
+      skills: ["Azure AI Services", "Generative AI", "Azure OpenAI", "Cloud Solutions", "Vector Search"],
+      logoInitials: "MS",
     },
   ],
   achievements: [
