@@ -7,6 +7,7 @@ import Footer from "@/components/Footer";
 import AnimatedBackground from "@/components/AnimatedBackground";
 import ChatAssistant from "@/components/ChatAssistant";
 import KeepAlive from "@/components/KeepAlive";
+import Preloader from "@/components/Preloader";
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -61,6 +62,7 @@ export default function RootLayout({
           enableSystem={false}
           disableTransitionOnChange
         >
+          <Preloader />
           <KeepAlive />
           <Navbar />
           <main className="flex-1 w-full max-w-2xl mx-auto px-6 pt-24 pb-10 md:pt-32 md:pb-16 flex flex-col gap-10 md:gap-12">

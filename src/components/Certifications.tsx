@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ExternalLink, Check, Copy, ShieldCheck } from "lucide-react";
 import { portfolioData, Certification } from "@/data/portfolio";
+import SectionHeading from "@/components/SectionHeading";
 
 export default function Certifications() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -17,20 +18,20 @@ export default function Certifications() {
 
   return (
     <section id="certifications" className="space-y-4">
-      <div className="border-b border-neutral-200/50 pb-2.5 dark:border-neutral-800/50 flex items-center justify-between">
-        <h2 className="font-serif italic font-normal text-2xl md:text-3xl text-black dark:text-neutral-50 tracking-tight flex items-center gap-2">
-          Certifications<span className="text-amber-500">.</span>
-        </h2>
-        <span className="text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-900 dark:text-amber-300 border border-amber-500/20">
-          {portfolioData.certifications.length} Verified
-        </span>
-      </div>
+      <SectionHeading
+        title="Certifications"
+        action={
+          <span className="text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/20">
+            {portfolioData.certifications.length} Verified
+          </span>
+        }
+      />
 
       <div className="space-y-3.5">
         {portfolioData.certifications.map((cert: Certification, idx: number) => (
           <div
             key={idx}
-            className="p-5 rounded-2xl glass-card hover:scale-[1.01] hover:border-amber-500/50 dark:hover:border-amber-500/40 dark:hover:shadow-[0_0_20px_-5px_rgba(245,158,11,0.15)] transition-all duration-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
+            className="p-5 rounded-2xl glass-card glass-card-interactive flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
           >
             {/* Left: Icon & Details */}
             <div className="flex items-start gap-4 flex-1 min-w-0">

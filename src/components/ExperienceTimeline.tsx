@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Briefcase, ChevronDown, Calendar } from "lucide-react";
 import { portfolioData } from "@/data/portfolio";
+import SectionHeading from "@/components/SectionHeading";
 
 export default function ExperienceTimeline() {
   const [openStates, setOpenStates] = useState<Record<number, boolean>>({
@@ -40,11 +41,7 @@ export default function ExperienceTimeline() {
 
   return (
     <section id="experience" className="space-y-4">
-      <div className="border-b border-neutral-200/50 pb-2 dark:border-neutral-800/50">
-        <h2 className="font-serif italic font-normal text-2xl md:text-3xl text-neutral-900 dark:text-neutral-50 tracking-tight">
-          Work Experience<span className="text-amber-500">.</span>
-        </h2>
-      </div>
+      <SectionHeading title="Work Experience" />
 
       <div className="space-y-3">
         {portfolioData.experience.map((exp, idx) => {
@@ -52,7 +49,7 @@ export default function ExperienceTimeline() {
           return (
             <div
               key={idx}
-              className="glass-card rounded-2xl p-4 sm:p-5 transition-colors duration-150"
+              className="glass-card glass-card-interactive rounded-2xl p-4 sm:p-5"
             >
               {/* Header: Clickable to Toggle */}
               <button

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { Sun, Moon, Home, User, FolderClosed } from "lucide-react";
+import { motion } from "framer-motion";
 import { portfolioData } from "@/data/portfolio";
 
 export default function Navbar() {
@@ -72,7 +73,7 @@ export default function Navbar() {
 
   return (
     <header className="fixed top-3 sm:top-4 inset-x-0 z-50 w-full px-2 sm:px-4 flex justify-center pointer-events-none">
-      <div className="pointer-events-auto flex items-center justify-between w-full max-w-md sm:max-w-2xl h-12 sm:h-13 rounded-full border border-neutral-200/80 bg-white/85 shadow-[0_8px_30px_rgba(0,0,0,0.08)] backdrop-blur-lg dark:border-neutral-800/80 dark:bg-neutral-950/85 px-2.5 sm:px-4 transition-all duration-300">
+      <div className="pointer-events-auto flex items-center justify-between w-full max-w-md sm:max-w-2xl h-12 rounded-full border border-neutral-200/80 bg-white/80 shadow-[0_8px_30px_rgba(0,0,0,0.06)] backdrop-blur-xl dark:border-neutral-800/80 dark:bg-neutral-950/80 dark:shadow-[0_8px_30px_rgba(0,0,0,0.45)] px-2.5 sm:px-3.5 transition-all duration-300">
         
         {/* Rounded Profile Avatar & Name */}
         <Link 
@@ -95,7 +96,7 @@ export default function Navbar() {
         </Link>
 
         {/* Links Navigation */}
-        <nav className="flex items-center gap-0.5 sm:gap-1.5">
+        <nav className="flex items-center gap-1">
           {navLinks.map((link) => {
             const isActive = pathname === link.href;
             const Icon = link.icon;
@@ -103,14 +104,21 @@ export default function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`flex items-center gap-1 sm:gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all duration-200 hover:scale-[1.02] ${
-                  isActive 
-                    ? "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-950 shadow-sm" 
-                    : "text-neutral-600 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-neutral-50 hover:bg-neutral-100/60 dark:hover:bg-neutral-900/60"
+                className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition-colors duration-200 ${
+                  isActive
+                    ? "text-white dark:text-neutral-950"
+                    : "text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-neutral-100"
                 }`}
               >
-                <Icon className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0" />
-                <span className="inline">{link.name}</span>
+                {isActive && (
+                  <motion.span
+                    layoutId="navbar-active-pill"
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                    className="absolute inset-0 rounded-full bg-neutral-900 dark:bg-neutral-100 shadow-sm -z-10"
+                  />
+                )}
+                <Icon className="h-3.5 w-3.5 shrink-0" />
+                <span>{link.name}</span>
               </Link>
             );
           })}
@@ -133,7 +141,7 @@ export default function Navbar() {
               </div>
             </button>
           ) : (
-            <div className="h-7.5 w-7.5 sm:h-8.5 sm:w-8.5 rounded-full bg-neutral-150 dark:bg-neutral-900 animate-pulse" />
+            <div className="h-8 w-8 rounded-full bg-neutral-100 dark:bg-neutral-900 animate-pulse" />
           )}
         </div>
 

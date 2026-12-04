@@ -1,4 +1,5 @@
 import { portfolioData } from "@/data/portfolio";
+import SectionHeading from "@/components/SectionHeading";
 
 export default function TechStack() {
   const needsInvertInDarkMode = [
@@ -27,19 +28,15 @@ export default function TechStack() {
 
   return (
     <section id="tech-stack" className="space-y-4">
-      <div className="border-b border-neutral-200/50 pb-2 dark:border-neutral-800/50">
-        <h2 className="font-serif italic font-normal text-2xl text-black dark:text-neutral-50 tracking-tight">
-          Technologies & Skills<span className="text-amber-500">.</span>
-        </h2>
-      </div>
+      <SectionHeading title="Technologies & Skills" />
 
-      <div className="flex flex-wrap gap-2 pt-1.5">
+      <div className="flex flex-wrap gap-2 pt-1">
         {allTechItems.map((tech) => {
           const isDarkLogo = needsInvertInDarkMode.includes(tech.slug.toLowerCase());
           return (
             <div
               key={tech.name}
-              className="glass-card rounded-lg h-7 px-2.5 flex items-center gap-1.5 hover:scale-[1.03] hover:border-amber-500/50 hover:bg-amber-50/5 dark:hover:border-amber-500/30 transition-all duration-200"
+              className="glass-card glass-card-interactive rounded-lg h-7.5 px-2.5 flex items-center gap-1.5 cursor-default"
             >
               <img
                 src={`https://cdn.simpleicons.org/${tech.slug}`}
@@ -49,7 +46,7 @@ export default function TechStack() {
                 }`}
                 loading="lazy"
               />
-              <span className="text-[11px] font-medium text-black dark:text-neutral-200">
+              <span className="text-[11px] font-medium text-neutral-800 dark:text-neutral-200">
                 {tech.name}
               </span>
             </div>
